@@ -1,42 +1,275 @@
+
 <!doctype html>
 <html lang="tr">
 <head>
     <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Öğrenci Sorgulama</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+            background: #eef2f8;
+            color: #142747;
+            min-height: 100vh;
+        }
+
+        header {
+            background: #142747;
+            color: white;
+            padding: 22px 6%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .brand {
+            font-size: 22px;
+            font-weight: 700;
+        }
+
+        .brand-subtitle {
+            font-size: 12px;
+            color: #b6c7e2;
+            margin-top: 5px;
+        }
+
+        .portal {
+            font-size: 13px;
+            color: #dbeafe;
+        }
+
+        main {
+            max-width: 540px;
+            margin: 60px auto;
+            padding: 0 20px;
+        }
+
+        .panel {
+            background: white;
+            border-radius: 20px;
+            padding: 36px;
+            box-shadow: 0 12px 40px rgba(20, 39, 71, 0.09);
+        }
+
+        .search-icon {
+            width: 52px;
+            height: 52px;
+            background: #e9efff;
+            color: #2855c5;
+            border-radius: 14px;
+            display: grid;
+            place-items: center;
+        }
+
+        h1 {
+            font-size: 28px;
+            margin: 20px 0 8px;
+        }
+
+        .description {
+            color: #64748b;
+            font-size: 14px;
+            line-height: 1.6;
+            margin-bottom: 28px;
+        }
+
+        label {
+            display: block;
+            font-size: 14px;
+            font-weight: 600;
+            margin-bottom: 10px;
+        }
+
+        input {
+            width: 100%;
+            padding: 15px;
+            border: 1px solid #cbd5e1;
+            border-radius: 10px;
+            font-size: 16px;
+            outline: none;
+            transition: 0.2s;
+        }
+
+        input:focus {
+            border-color: #2855c5;
+            box-shadow: 0 0 0 3px #e9efff;
+        }
+
+        button {
+            width: 100%;
+            padding: 15px;
+            margin-top: 14px;
+            border: none;
+            border-radius: 10px;
+            background: #2855c5;
+            color: white;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        button:hover {
+            background: #1d409c;
+        }
+
+        #search-message {
+            padding: 13px;
+            margin-top: 22px;
+            border-radius: 8px;
+            font-size: 14px;
+            background: #eff6ff;
+            color: #2855c5;
+        }
+
+        #search-message.success {
+            background: #ecfdf5;
+            color: #15803d;
+        }
+
+        #search-message.error {
+            background: #fef2f2;
+            color: #b91c1c;
+        }
+
+        #student-result {
+            background: #f5f7fb;
+            border: 1px solid #e2e8f0;
+            padding: 24px;
+            border-radius: 14px;
+            margin-top: 20px;
+        }
+
+        .result-label {
+            font-size: 12px;
+            color: #64748b;
+            margin-bottom: 6px;
+        }
+
+        #result-full-name {
+            display: block;
+            font-size: 24px;
+            font-weight: 700;
+            margin-bottom: 6px;
+        }
+
+        #result-student-no {
+            font-size: 18px;
+            font-weight: 600;
+        }
+
+        hr {
+            border: 0;
+            border-top: 1px solid #dbe3ee;
+            margin: 20px 0;
+        }
+
+        footer {
+            text-align: center;
+            color: #64748b;
+            font-size: 12px;
+            padding: 20px;
+        }
+
+        @media (max-width: 480px) {
+            main {
+                margin: 30px auto;
+            }
+
+            .panel {
+                padding: 24px;
+            }
+
+            h1 {
+                font-size: 24px;
+            }
+        }
+    </style>
 </head>
+
 <body>
 
-    <h1>Öğrenci Sorgulama</h1>
-
-    <form method="get" action="/">
-        <label for="student-no">Öğrenci Numarası:</label>
-
-        <input
-            type="text"
-            id="student-no"
-            name="student_no"
-        >
-
-        <button type="submit" id="search-button">
-            Sorgula
-        </button>
-    </form>
-
-    <p id="search-message">{{ message }}</p>
-
-    {% if student %}
-        <div id="student-result">
-            <h2>Öğrenci Bilgileri</h2>
-
-            <p>Öğrenci Numarası:
-                <span id="result-student-no">{{ student.student_no }}</span>
-            </p>
-
-            <p>Ad Soyad:
-                <span id="result-full-name">{{ student.full_name }}</span>
-            </p>
+    <header>
+        <div>
+            <div class="brand">StudentSearch</div>
+            <div class="brand-subtitle">Öğrenci Bilgi Sistemi</div>
         </div>
-    {% endif %}
+        <div class="portal">OBS Portal</div>
+    </header>
+
+    <main>
+        <section class="panel">
+
+            <div class="search-icon">
+                <svg width="26" height="26" viewBox="0 0 24 24"
+                     fill="none" stroke="currentColor" stroke-width="2"
+                     aria-hidden="true">
+                    <circle cx="10.5" cy="10.5" r="6.5"/>
+                    <path d="M16 16l5 5"/>
+                </svg>
+            </div>
+
+            <h1>Öğrenci Sorgulama</h1>
+
+            <p class="description">
+                Öğrenci numarası ile kayıt bilgilerine ulaşın.
+            </p>
+
+            <form method="get" action="/">
+
+                <label for="student-no">
+                    Öğrenci Numarası
+                </label>
+
+                <input
+                    type="text"
+                    id="student-no"
+                    name="student_no"
+                    placeholder="Öğrenci numaranızı giriniz"
+                    autocomplete="off"
+                >
+
+                <button type="submit" id="search-button">
+                    Sorgula
+                </button>
+
+            </form>
+
+            <p id="search-message" role="status"
+               class="{% if student %}success{% elif message == 'Öğrenci bulunamadı.' %}error{% endif %}">{{ message }}</p>
+
+            {% if student %}
+
+                <div id="student-result">
+
+                    <div class="result-label">AD SOYAD</div>
+
+                    <span id="result-full-name">{{ student.full_name }}</span>
+
+                    <div class="result-label">Öğrenci Bilgileri</div>
+
+                    <hr>
+
+                    <div class="result-label">ÖĞRENCİ NUMARASI</div>
+
+                    <span id="result-student-no">{{ student.student_no }}</span>
+
+                </div>
+
+            {% endif %}
+
+        </section>
+    </main>
+
+    <footer>
+        StudentSearch &bull; Öğrenci Sorgulama Sistemi
+    </footer>
 
 </body>
 </html>
