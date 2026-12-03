@@ -33,3 +33,14 @@ def test_s1_no_result_card(client):
     html = response.content.decode("utf-8")
 
     assert 'id="student-result"' not in html
+def test_s2_successful_search(client):
+    response = client.get("/", {"student_no": "20260001"})
+    html = response.content.decode("utf-8")
+
+    assert response.status_code == 200
+    assert 'id="student-result"' in html
+    assert 'id="result-student-no"' in html
+    assert 'id="result-full-name"' in html
+    assert "20260001" in html
+    assert "Ada Deniz" in html
+    assert "Öğrenci bulundu." in html
