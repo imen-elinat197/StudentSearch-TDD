@@ -9,6 +9,7 @@ import unittest
 
 import pytest
 from selenium.webdriver.common.by import By
+from selenium.webdriver.support import expected_conditions as EC
 from selenium import webdriver
 from selenium.webdriver.chrome.service import Service
 from selenium.webdriver.support.ui import WebDriverWait
@@ -71,7 +72,9 @@ class StudentSearchFunctionalTests(unittest.TestCase):
 
         self.browser.find_element(By.ID, "search-button").click()
 
-        result = self.browser.find_element(By.ID, "student-result")
+        result = self.wait.until(
+    EC.visibility_of_element_located((By.ID, "student-result"))
+)
         self.assertTrue(result.is_displayed())
 
         student_no = self.browser.find_element(By.ID, "result-student-no")
