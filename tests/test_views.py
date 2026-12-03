@@ -44,3 +44,26 @@ def test_s2_successful_search(client):
     assert "20260001" in html
     assert "Ada Deniz" in html
     assert "Öğrenci bulundu." in html
+
+def test_s3_second_student_search(client):
+    response = client.get("/", {"student_no": "20260002"})
+    html = response.content.decode("utf-8")
+
+    assert response.status_code == 200
+    assert 'id="student-result"' in html
+    assert 'id="result-student-no"' in html
+    assert 'id="result-full-name"' in html
+    assert "20260002" in html
+    assert "Ege Kaya" in html
+    assert "Öğrenci bulundu." in html
+
+
+def test_s4_student_not_found(client):
+    response = client.get("/", {"student_no": "99999999"})
+    html = response.content.decode("utf-8")
+
+    assert response.status_code == 200
+    assert "Öğrenci bulunamadı." in html
+    assert 'id="student-result"' not in html
+    assert 'id="result-full-name"' not in html
+    assert 'id="result-student-no"' not in html
