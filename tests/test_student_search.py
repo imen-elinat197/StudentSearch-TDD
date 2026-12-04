@@ -11,3 +11,17 @@ def test_s2_find_existing_student():
         "student_no": "20260001",
         "full_name": "Ada Deniz",
     }
+
+def test_s3_find_second_student():
+    result = find_student(STUDENTS, "20260002")
+
+    assert result == {
+        "student_no": "20260002",
+        "full_name": "Ege Kaya",
+    }
+
+
+def test_s4_student_not_found():
+    result = find_student(STUDENTS, "99999999")
+
+    assert result is None
