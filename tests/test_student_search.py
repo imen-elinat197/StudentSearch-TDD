@@ -25,3 +25,8 @@ def test_s4_student_not_found():
     result = find_student(STUDENTS, "99999999")
 
     assert result is None
+
+def test_s5_partial_student_number():
+    result = find_student(STUDENTS, "2026")
+
+    assert result is None
