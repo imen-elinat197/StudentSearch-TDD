@@ -67,3 +67,12 @@ def test_s4_student_not_found(client):
     assert 'id="student-result"' not in html
     assert 'id="result-full-name"' not in html
     assert 'id="result-student-no"' not in html
+
+
+def test_s6_empty_student_search(client):
+    response = client.get("/", {"student_no": ""})
+    html = response.content.decode("utf-8")
+
+    assert response.status_code == 200
+    assert "Öğrenci numarası giriniz." in html
+    assert 'id="student-result"' not in html
