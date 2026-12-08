@@ -76,3 +76,36 @@ def test_s6_empty_student_search(client):
     assert response.status_code == 200
     assert "Öğrenci numarası giriniz." in html
     assert 'id="student-result"' not in html
+
+
+    
+
+def test_e1_web_spaces_first_student(client):
+    response = client.get("/", {"student_no": " 20260001 "})
+    html = response.content.decode("utf-8")
+
+    assert response.status_code == 200
+    assert 'id="student-result"' in html
+    assert "20260001" in html
+    assert "Ada Deniz" in html
+    assert "Öğrenci bulundu." in html
+
+
+def test_e1_web_spaces_second_student(client):
+    response = client.get("/", {"student_no": " 20260002 "})
+    html = response.content.decode("utf-8")
+
+    assert response.status_code == 200
+    assert 'id="student-result"' in html
+    assert "Ege Kaya" in html
+    assert "Öğrenci bulundu." in html
+
+
+def test_e1_web_only_spaces(client):
+    response = client.get("/", {"student_no": "   "})
+    html = response.content.decode("utf-8")
+
+    assert response.status_code == 200
+    assert "Öğrenci numarası giriniz." in html
+    assert "Öğrenci bulunamadı." not in html
+    assert 'id="student-result"' not in html
