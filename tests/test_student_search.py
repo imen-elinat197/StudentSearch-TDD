@@ -74,3 +74,42 @@ def test_s8_search_does_not_modify_students():
     expected = {"student_no": "20260001", "full_name": "Ada Deniz"}
     assert first_result == expected
     assert second_result == expected
+
+
+def test_e1_leading_trailing_spaces_first_student():
+    result = find_student(STUDENTS, " 20260001 ")
+
+    assert result == {
+        "student_no": "20260001",
+        "full_name": "Ada Deniz",
+    }
+
+
+def test_e1_leading_trailing_spaces_second_student():
+    result = find_student(STUDENTS, " 20260002 ")
+
+    assert result == {
+        "student_no": "20260002",
+        "full_name": "Ege Kaya",
+    }
+
+
+def test_e1_spaces_keep_leading_zero():
+    result = find_student(STUDENTS, " 02026004 ")
+
+    assert result == {
+        "student_no": "02026004",
+        "full_name": "Oğuz Eren",
+    }
+
+
+def test_e1_only_spaces():
+    result = find_student(STUDENTS, "   ")
+
+    assert result is None
+
+
+def test_e1_inner_space_not_matched():
+    result = find_student(STUDENTS, "2026 0001")
+
+    assert result is None
