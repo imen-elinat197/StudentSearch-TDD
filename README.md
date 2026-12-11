@@ -152,3 +152,32 @@ Tablolar bir uygulama görüntüsü, bir RED–GREEN karşılaştırması ve son
 çıktısıyla desteklenir. Teslim edilen kod ve testler GitHub'daki projeyle uyumlu
 olmalıdır. Sanal ortam, önbellek ve sürücü ikili dosyaları ZIP'e eklenmez;
 ayrıntılı teslim kuralları ödev yönergesindedir.
+
+
+
+## 8. Grubun ek senaryosu (E1) — Boşluk toleransı
+
+Öğrenci numarasının başında veya sonunda yanlışlıkla bırakılan boşluklar
+temizlenir. Numaranın içindeki boşluklar temizlenmez; tam eşleşme kuralı ve
+baştaki sıfır korunur.
+
+| Girdi | Beklenen davranış | Test düzeyleri |
+|---|---|---|
+| `" 20260001 "` | Ada Deniz, `Öğrenci bulundu.` | Birim, görünüm |
+| `" 20260002 "` | Ege Kaya, `Öğrenci bulundu.` | Birim, görünüm |
+| `" 02026004 "` | Oğuz Eren; baştaki sıfır korunur | Birim |
+| `"   "` (yalnızca boşluk) | `None`, `Öğrenci numarası giriniz.`; sonuç kartı yok | Birim, görünüm |
+| `"2026 0001"` | `None`; içteki boşluk eşleşmez | Birim |
+
+Uygulama: `find_student` ve `students/views.py`, gelen numaraya `strip()`
+uygular. Kaynak veri (`STUDENTS`) değiştirilmez.
+
+Yalnızca E1 testlerini çalıştırmak için:
+
+    python -m pytest -k e1 -v
+
+Windows PowerShell'de Selenium testlerini görünür tarayıcıyla çalıştırmak için
+(sunucu ayrı terminalde açık olmalıdır):
+
+    $env:HEADLESS="0"; python -m pytest -m browser -v
+    Remove-Item Env:HEADLESS
