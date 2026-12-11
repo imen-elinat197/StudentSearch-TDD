@@ -1,183 +1,227 @@
-# Ödev 3 — Hazır Projeden TDD ile Öğrenci Sorgulamaya
 
-Bu hazır Django projesi `/` adresinde **Başlangıç sayfası** başlığını gösterir;
-arama işlevi eksiktir. Proje, önce testler yazılarak S1–S8 senaryoları ve grubun
-seçtiği bir ek senaryo üzerinden geliştirilir.
+# StudentSearch-TDD — Öğrenci Sorgulama Sistemi
 
-## 1. Kurulum ve ilk çalıştırma
+## 1. Proje Hakkında
 
-Önerilen ve doğrulanan Python sürümü **3.12**'dir. Komutları bu README'nin
-bulunduğu proje ana dizininde çalıştırılır:
+Bu proje, Yazılım Test ve Doğrulama Teknolojileri dersi kapsamında
+Test Driven Development (TDD) yaklaşımı kullanılarak geliştirilmiştir.
+
+Uygulama, girilen öğrenci numarasına göre öğrenci bilgilerini sorgular.
+Öğrenci bulunduğunda ad, soyad ve öğrenci numarası gösterilir.
+Öğrenci bulunamadığında kullanıcıya uygun bir mesaj verilir.
+
+Projede dört kurgusal öğrenci kaydı bulunmaktadır.
+Veritabanı veya kullanıcı giriş sistemi kullanılmamaktadır.
+
+GitHub: https://github.com/imen-elinat197/StudentSearch-TDD
+
+## 2. Kullanılan Teknolojiler
+
+- Python 3.12
+- Django
+- pytest
+- pytest-django
+- Selenium
+- HTML ve CSS
+- Git ve GitHub
+
+## 3. Proje Dosyaları
+
+| Dosya | Açıklama |
+|---|---|
+| `manage.py` | Django yönetim komutları |
+| `obs_project/` | Django proje ayarları ve URL yapılandırması |
+| `student_data.py` | Kurgusal öğrenci kayıtları |
+| `student_search.py` | Öğrenci arama fonksiyonu |
+| `students/views.py` | Sorguların ve sonuç mesajlarının yönetimi |
+| `students/templates/students/search.html` | Öğrenci sorgulama arayüzü |
+| `tests/test_student_search.py` | Birim testleri |
+| `tests/test_views.py` | Django web testleri |
+| `tests/test_functional.py` | Selenium tarayıcı testleri |
+| `pytest.ini` | Test yapılandırması |
+| `requirements.txt` | Proje bağımlılıkları |
+
+## 4. Kurulum
+
+Önerilen Python sürümü 3.12'dir.
+Aşağıdaki komutlar proje ana dizininde çalıştırılmalıdır.
+
+Projeyi GitHub üzerinden indirmek için:
+
+```bash
+git clone https://github.com/imen-elinat197/StudentSearch-TDD.git
+cd StudentSearch-TDD
+```
+
+Proje ZIP dosyasından açılmışsa klonlama adımı gerekli değildir.
+
+Sanal ortam oluşturulur:
 
 ```bash
 python -m venv .venv
 ```
 
-Sanal ortamı Linux/macOS'ta `source .venv/bin/activate`, Windows PowerShell'de
-`.venv\Scripts\Activate.ps1` ile etkinleştirilir. Ardından:
+macOS ve Linux için sanal ortam etkinleştirilir:
+
+```bash
+source .venv/bin/activate
+```
+
+Windows PowerShell için:
+
+```powershell
+.venv\Scripts\Activate.ps1
+```
+
+Gerekli bağımlılıklar yüklenir:
 
 ```bash
 python -m pip install -r requirements.txt
-python manage.py check
-git init -b main
-git add .
-git commit -m "Initial project"
-python -m pytest -m "not browser" -v
 ```
 
-`check` hata vermemeli; ilk pytest çalıştırması **1 başarısız test** göstermelidir.
-Nedeni, hazır testin `Öğrenci Sorgulama` beklemesine karşılık sayfanın henüz
-`Başlangıç sayfası` yazmasıdır. Bu beklenen bir assertion hatasıdır; kurulum
-hatası değildir. Başlangıçta geçen veya atlanan test yoktur. Henüz test metodu
-bulunmayan Selenium sınıfı tarayıcı açmaz.
+Django yapılandırması kontrol edilir:
 
-Bir üye ortak GitHub deposunu oluşturur ve başlangıç kaydını bu depoya gönderir.
-Diğer üyeler aynı depoyu klonlar ve kendi hesaplarıyla çalışır. Depo adresi
-raporda belirtilir; depo teslim sırasında public olmalıdır.
+```bash
+python manage.py check
+```
 
-## 2. Başlangıç dosyaları
-
-| Dosya | Başlangıç durumu ve yapılacak çalışma |
-|---|---|
-| `manage.py`, `obs_project/` | Hazır Django ayarları ve `/` URL bağlantısı |
-| `student_data.py` | Sabit dört kurgusal öğrenci kaydı |
-| `student_search.py` | İmza ve açıklama hazır; `find_student` şu an `NotImplementedError` üretir |
-| `students/views.py` | Yalnızca şablonu açar; sorgu ve sonuç davranışı eklenecektir |
-| `students/templates/students/search.html` | Yer tutucu başlık; form, mesaj ve sonuç gösterimi geliştirilecektir |
-| `tests/test_views.py` | S1 için yalnızca hazır başlık testi; görünüm kontrolleri genişletilecektir |
-| `tests/test_student_search.py` | Birim testlerinin yazılacağı boş test dosyası |
-| `tests/test_functional.py` | Tarayıcı açma/kapatma çatısı; test metotları eklenecektir |
-
-Veritabanı, model, migration, giriş sistemi ve kalıcı kayıt gerekmez.
-
-## 3. İlk RED–GREEN döngüsü
-
-Başlangıç dosyalarındaki sonraki değişiklikler `git commit -am "açıklama"` ile
-kaydedilir; ayrıca `git add` gerekmez.
-
-1. Hazır `test_s1_page_heading` testi çalıştırılır. Başlığın neden başarısız
-   olduğu, sayfanın mevcut içeriğiyle karşılaştırılarak incelenir.
-2. Uygulama kodundan önce S1'in form, yönlendirme ve sonuç kartının bulunmaması
-   beklentileri için web testleri ve bir Selenium testi yazılır. Testler, 6.
-   bölümdeki iki terminal düzeniyle çalıştırılır.
-3. Eksik davranışı gösteren testler
-   `git commit -am "[S1] RED - Başlangıç ekranı beklentileri"` ile kaydedilir.
-4. Bu testleri geçiren uygulama kodu geliştirilir. Testler yeniden çalıştırılıp
-   geçtiğinde `git commit -am "[S1] GREEN - Başlangıç ekranı"` ile kaydedilir.
-
-## 4. Diğer senaryolar
-
-Birim testi arama işlevini, görünüm testi Django yanıtını, tarayıcı testi gerçek
-kullanıcı akışını denetler. Her senaryo, tabloda belirtilen test düzeylerinin
-tamamında doğrulanmalıdır. Test kodunun ve testlerin düzeninin tasarlanması
-gruba aittir; bu README'deki “Ortak işlev ve arayüz kuralları” uygulama
-gereksinimlerinin parçasıdır.
-
-| Senaryo | Girdi / beklenen davranış | Test düzeyleri |
-|---|---|---|
-| S1 | İlk açılış: form ve yönlendirme; sonuç yok | Görünüm, tarayıcı |
-| S2 | `20260001` → Ada Deniz ve numarası | Birim, görünüm, tarayıcı |
-| S3 | `20260002` → Ege Kaya; ilk öğrenciye sabitlenmez | Birim, görünüm |
-| S4 | `99999999` → `None`, bulunamadı mesajı; sonuç yok | Birim, görünüm, tarayıcı |
-| S5 | `2026` → `None`; kısmi eşleşme yok | Birim |
-| S6 | Boş dize → `None`, yönlendirme; sonuç yok | Birim, görünüm |
-| S7 | Aynı tarayıcıda `20260001 → 20260002 → 99999999`; sonuç yenilenir, son adımda eski kart kalmaz | Tarayıcı |
-| S8 | Kaynak liste, kayıtlar ve sıra değişmez; tekrar sorgu aynı sonucu verir | Birim |
-| E1 | Grubun seçtiği bir küçük ek davranış | Seçime uygun düzeyler |
-
-Her senaryoda önce test yazılır ve çalıştırılır; ardından gerekli uygulama kodu
-geliştirilir. Önceki senaryoların testleri de yeniden çalıştırılır. Test ilk
-çalışmada geçerse kod değiştirilmeden sonuç kaydedilir ve bu durum kısaca açıklanır.
-
-Ek senaryo mevcut arama akışına ilişkin küçük bir davranış olmalıdır; numaranın
-çevresindeki boşlukların ele alınması bir seçenektir. En az iki anlamlı Selenium
-akışı bulunmalıdır: ilk açılıştan başarılı aramaya geçiş ve S7'nin ardışık sorguları.
-Senaryo sayısı ile test fonksiyonu sayısının aynı olması gerekmez.
-
-## 5. Ortak işlev ve arayüz kuralları
-
-`find_student(students, student_no)`, kendisine verilen listedeki numarayı tam
-olarak eşleştirir. Bulursa kayda eşit bir sözlük, boş veya bilinmeyen numarada
-`None` döndürür. Numara `str` türündedir; `02026004` başındaki sıfırı korur.
-Kaynak veri ve sıralama değişmez. Metin dışı girdiler, bozuk kayıtlar ve yinelenen
-numaralar için doğrulama zorunlu değildir. Arayüz bu işlevi `STUDENTS` ile kullanır.
-
-| Web öğesi | Ortak değer |
-|---|---|
-| Adres / yöntem / sorgu | `/` / `GET` / `student_no` |
-| Başlık | `Öğrenci Sorgulama` |
-| Giriş | `id="student-no"`, `name="student_no"`, `type="text"`; `required` yok |
-| Düğme / mesaj | `id="search-button"` / `id="search-message"` |
-| Sonuç kartı | `id="student-result"` |
-| Karttaki numara / ad | `id="result-student-no"` / `id="result-full-name"` |
-
-İlk açılış ve boş sorgu: `Öğrenci numarası giriniz.`; eşleşme:
-`Öğrenci bulundu.`; eşleşmeme: `Öğrenci bulunamadı.` Mesajlar aynen kullanılmalıdır.
-Bu durumların HTTP kodu `200` olmalıdır. İlk/boş/bilinmeyen sorguda sonuç kartı
-DOM'da bulunmamalıdır; CSS ile gizlemek yeterli değildir. Yerleşim ve renkler serbesttir.
-
-## 6. Testlerin çalıştırılması
-
-Tarayıcısız hızlı kontrol: `python -m pytest -m "not browser" -v`.
-Selenium için Chrome/Chromium gerekir; ilk sürücü indirmesinde internet gerekebilir.
-Sanal ortam iki terminalde de etkinleştirilir.
-
-**Terminal 1 — sunucu:**
+## 5. Uygulamanın Çalıştırılması
 
 ```bash
 python manage.py runserver 127.0.0.1:8000
 ```
 
-**Terminal 2 — tüm testler:**
+Uygulamaya aşağıdaki adresten erişilebilir:
+
+http://127.0.0.1:8000/
+
+### Öğrenci Kayıtları
+
+| Öğrenci Numarası | Ad Soyad |
+|---|---|
+| 20260001 | Ada Deniz |
+| 20260002 | Ege Kaya |
+| 20260003 | İpek Şen |
+| 02026004 | Oğuz Eren |
+
+Öğrenci numaraları metin olarak saklanır.
+Bu sayede numaranın başındaki sıfır korunur.
+
+## 6. Test Senaryoları
+
+| Senaryo | Beklenen Davranış | Test Düzeyi |
+|---|---|---|
+| S1 | Başlangıç ekranı, form ve yönlendirme mesajı gösterilir. Sonuç kartı bulunmaz. | Web, Selenium |
+| S2 | 20260001 numarası ile Ada Deniz bulunur. | Birim, Web, Selenium |
+| S3 | 20260002 numarası ile Ege Kaya bulunur. | Birim, Web |
+| S4 | 99999999 numarası bulunamaz. Sonuç kartı gösterilmez. | Birim, Web, Selenium |
+| S5 | 2026 gibi kısmi numaralar eşleşmez. | Birim |
+| S6 | Boş sorguda öğrenci numarası girilmesi istenir. | Birim, Web |
+| S7 | Aynı tarayıcı oturumundaki ardışık sorgularda sonuçlar doğru şekilde güncellenir. | Selenium |
+| S8 | Arama işlemleri öğrenci verilerini ve kayıt sırasını değiştirmez. | Birim |
+| E1 | Öğrenci numarasının başındaki ve sonundaki boşluklar temizlenir. | Birim, Web |
+
+## 7. Ek Senaryo (E1) — Boşluk Toleransı
+
+Kullanıcının öğrenci numarasının başına veya sonuna yanlışlıkla
+eklediği boşluklar `strip()` metodu ile temizlenir.
+
+Numaranın içerisindeki boşluklar temizlenmez.
+Tam eşleşme kuralı ve numaranın başındaki sıfır korunur.
+
+| Girdi | Beklenen Sonuç |
+|---|---|
+| `" 20260001 "` | Ada Deniz |
+| `" 20260002 "` | Ege Kaya |
+| `" 02026004 "` | Oğuz Eren |
+| `"   "` | Öğrenci numarası giriniz. |
+| `"2026 0001"` | Eşleşme bulunamaz. |
+
+Bu senaryo için 5 birim testi ve 3 web testi yazılmıştır.
+
+## 8. Testlerin Çalıştırılması
+
+### Birim ve Web Testleri
+
+Tarayıcı açmadan birim ve web testlerini çalıştırmak için:
+
+```bash
+python -m pytest -m "not browser" -v
+```
+
+Beklenen sonuç: 22 başarılı test.
+
+### Selenium ve Tüm Testler
+
+Selenium testleri için Chrome veya Chromium gereklidir.
+İlk sürücü kurulumunda internet bağlantısı gerekebilir.
+
+İki ayrı terminal kullanılmalı ve her iki terminalde de
+sanal ortam etkinleştirilmelidir.
+
+Terminal 1 — Django sunucusu:
+
+```bash
+python manage.py runserver 127.0.0.1:8000
+```
+
+Terminal 2 — Tüm testler:
 
 ```bash
 python -m pytest -v
 ```
 
-pytest sunucuyu açmaz; Django kod değişikliklerini otomatik yükler. Çatı varsayılan
-olarak penceresiz tarayıcı kullanır; `HEADLESS=0` ile tarayıcı penceresi gösterilebilir.
-Selenium test metotları yalnız `self` alır; pytest fixture parametresi eklenmez.
+Yalnızca Selenium testlerini çalıştırmak için:
 
-## 7. GitHub ve rapor
+```bash
+python -m pytest -m browser -v
+```
 
-Her geliştirme commit'i ilgili senaryoya odaklanır. Başarısız testler RED kaydıyla,
-bu testleri geçiren kod GREEN kaydıyla ayrı ayrı GitHub'a gönderilir. Bir
-senaryo birden fazla küçük adımda geliştirilebilir. Üyelerin katkıları kendi
-hesapları üzerinden görünmeli; değişiklikler grup içinde gözden geçirilmelidir.
-Yeni dosya eklenirse ilgili commit'ten önce bir kez `git add .` çalıştırılır.
+Selenium testleri varsayılan olarak tarayıcı penceresi açılmadan çalışır.
 
-`RAPOR_TABLOLARI.md` içindeki üç tablo; senaryo sonuçları, iki gerçek RED–GREEN
-döngüsünün GitHub commit bağlantıları ve bütün üyelerin katkılarıyla doldurulur.
-Tablolar bir uygulama görüntüsü, bir RED–GREEN karşılaştırması ve son toplu test
-çıktısıyla desteklenir. Teslim edilen kod ve testler GitHub'daki projeyle uyumlu
-olmalıdır. Sanal ortam, önbellek ve sürücü ikili dosyaları ZIP'e eklenmez;
-ayrıntılı teslim kuralları ödev yönergesindedir.
+Tarayıcıyı görünür şekilde çalıştırmak için macOS/Linux:
 
+```bash
+HEADLESS=0 python -m pytest -m browser -v
+```
 
+Windows PowerShell:
 
-## 8. Grubun ek senaryosu (E1) — Boşluk toleransı
-
-Öğrenci numarasının başında veya sonunda yanlışlıkla bırakılan boşluklar
-temizlenir. Numaranın içindeki boşluklar temizlenmez; tam eşleşme kuralı ve
-baştaki sıfır korunur.
-
-| Girdi | Beklenen davranış | Test düzeyleri |
-|---|---|---|
-| `" 20260001 "` | Ada Deniz, `Öğrenci bulundu.` | Birim, görünüm |
-| `" 20260002 "` | Ege Kaya, `Öğrenci bulundu.` | Birim, görünüm |
-| `" 02026004 "` | Oğuz Eren; baştaki sıfır korunur | Birim |
-| `"   "` (yalnızca boşluk) | `None`, `Öğrenci numarası giriniz.`; sonuç kartı yok | Birim, görünüm |
-| `"2026 0001"` | `None`; içteki boşluk eşleşmez | Birim |
-
-Uygulama: `find_student` ve `students/views.py`, gelen numaraya `strip()`
-uygular. Kaynak veri (`STUDENTS`) değiştirilmez.
+```powershell
+$env:HEADLESS="0"
+python -m pytest -m browser -v
+Remove-Item Env:HEADLESS
+```
 
 Yalnızca E1 testlerini çalıştırmak için:
 
-    python -m pytest -k e1 -v
+```bash
+python -m pytest -k e1 -v
+```
 
-Windows PowerShell'de Selenium testlerini görünür tarayıcıyla çalıştırmak için
-(sunucu ayrı terminalde açık olmalıdır):
+## 9. Test Sonuçları
 
-    $env:HEADLESS="0"; python -m pytest -m browser -v
-    Remove-Item Env:HEADLESS
+| Test Türü | Test Sayısı | Başarılı | Başarısız |
+|---|---:|---:|---:|
+| Birim Testleri | 11 | 11 | 0 |
+| Django Web Testleri | 11 | 11 | 0 |
+| Selenium Testleri | 4 | 4 | 0 |
+| Toplam | 26 | 26 | 0 |
+
+11 Aralık 2026 tarihinde gerçekleştirilen toplu test
+çalıştırmasında 26 testin tamamı başarıyla geçmiştir.
+
+## 10. TDD Geliştirme Süreci
+
+Projenin geliştirilmesinde RED-GREEN yaklaşımı kullanılmıştır.
+
+- RED: Beklenen davranış için test yazılır ve başarısız sonuç incelenir.
+- GREEN: Testi başarılı hale getiren uygulama kodu geliştirilir.
+- REFACTOR: Davranış değiştirilmeden kodun okunabilirliği iyileştirilir.
+
+Mevcut uygulama kodunun zaten karşıladığı senaryolarda
+gereksiz uygulama değişikliği yapılmadan testler eklenmiştir.
+
+Grup üyeleri farklı senaryolar üzerinde çalışmış ve katkılarını
+GitHub üzerinden paylaşmıştır. Geliştirme commitleri ve Pull
+Request kayıtları proje deposunda bulunmaktadır.

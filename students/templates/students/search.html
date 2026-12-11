@@ -221,12 +221,15 @@
                 Öğrenci numarası ile kayıt bilgilerine ulaşın.
             </p>
 
+            <!-- Öğrenci numarası GET isteği ile sunucuya gönderilir. -->
             <form method="get" action="/">
 
                 <label for="student-no">
                     Öğrenci Numarası
                 </label>
 
+                {# Baştaki sıfırı korumak için öğrenci numarası metin olarak alınır. #}
+                {# Boş sorgulara izin vermek için required kullanılmaz. #}
                 <input
                     type="text"
                     id="student-no"
@@ -244,6 +247,7 @@
             <p id="search-message" role="status"
                class="{% if student %}success{% elif message == 'Öğrenci bulunamadı.' %}error{% endif %}">{{ message }}</p>
 
+            {# Sonuç kartı yalnızca öğrenci bulunduğunda oluşturulur. #}
             {% if student %}
 
                 <div id="student-result">
